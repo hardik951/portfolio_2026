@@ -1,8 +1,8 @@
 User-agent: *
 Allow: /
 
-# Sitemap for search engines
-Sitemap: https://lavansh-choubey-portfolio.vercel.app/sitemap.xml
+# TODO: Update sitemap URL after deployment
+# Sitemap: https://your-domain.vercel.app/sitemap.xml
 
 # Crawl delay (optional - adjust as needed)
 Crawl-delay: 1

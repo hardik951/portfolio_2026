@@ -1,52 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import gsap from 'gsap';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { fadeInUp, hoverGrow } from '../lib/animations';
-import { Parallax } from 'react-scroll-parallax';
-import { HologramAvatar } from './HologramAvatar';
-
-const GlitchText = ({ children }: { children: React.ReactNode }) => {
-  const [isGlitching, setIsGlitching] = useState(false);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setIsGlitching(true);
-      setTimeout(() => setIsGlitching(false), 200);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <span className={`inline-block ${isGlitching ? 'glitch' : ''}`}>
-      {children}
-    </span>
-  );
-};
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 
 export const MainHero = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 300], [0, -50]);
-  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
-  
-  // Scroll-bound zoom: zooms in as you scroll down
-  const scale = useTransform(scrollY, [0, 800], [1, 1.5]);
-  const [localScrollY, setLocalScrollY] = useState(0);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setLocalScrollY(window.scrollY);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  // Subtle Parallax scale on scroll
+  const scale = useTransform(scrollY, [0, 800], [1, 1.02]);
 
+  // Three.js Neural Network Canvas Background
   useEffect(() => {
     if (!canvasRef.current) return;
 
-    // Scene setup
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({
@@ -56,39 +24,91 @@ export const MainHero = () => {
     });
     
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    // Create particles
-    const particlesGeometry = new THREE.BufferGeometry();
-    const particlesCount = 5000;
-    const posArray = new Float32Array(particlesCount * 3);
+    const count = 130;
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
 
-    for (let i = 0; i < particlesCount * 3; i++) {
-      posArray[i] = (Math.random() - 0.5) * 5;
+    const c1 = new THREE.Color('#4F8CFF');
+    const c2 = new THREE.Color('#7B61FF');
+    const c3 = new THREE.Color('#6EE7F9');
+
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 10;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+
+      const rand = Math.random();
+      const col = rand < 0.5 ? c1 : rand < 0.85 ? c2 : c3;
+      colors[i * 3] = col.r;
+      colors[i * 3 + 1] = col.g;
+      colors[i * 3 + 2] = col.b;
     }
 
-    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-    const particlesMaterial = new THREE.PointsMaterial({
-      size: 0.005,
-      color: '#00ff88',
-      transparent: true
+    const material = new THREE.PointsMaterial({
+      size: 0.04,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.55,
     });
 
-    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
-    scene.add(particlesMesh);
+    const particles = new THREE.Points(geometry, material);
+    scene.add(particles);
 
-    camera.position.z = 3;
+    // Neural mesh connection lines
+    const lineMat = new THREE.LineBasicMaterial({
+      color: 0x4F8CFF,
+      transparent: true,
+      opacity: 0.09,
+    });
+
+    const lineGeo = new THREE.BufferGeometry();
+    const linePositions: number[] = [];
+
+    for (let i = 0; i < count; i++) {
+      for (let j = i + 1; j < count; j++) {
+        const dx = positions[i * 3] - positions[j * 3];
+        const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
+        const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        if (dist < 1.7) {
+          linePositions.push(
+            positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
+            positions[j * 3], positions[j * 3 + 1], positions[j * 3 + 2]
+          );
+        }
+      }
+    }
+
+    lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+    const lines = new THREE.LineSegments(lineGeo, lineMat);
+    scene.add(lines);
+
+    camera.position.z = 3.6;
+
+    let animId: number;
+    let clock = new THREE.Clock();
 
     const animate = () => {
-      requestAnimationFrame(animate);
-      particlesMesh.rotation.y += 0.001;
+      animId = requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
+
+      particles.rotation.y = elapsedTime * 0.025;
+      particles.rotation.x = Math.sin(elapsedTime * 0.015) * 0.04;
+      lines.rotation.y = elapsedTime * 0.025;
+      lines.rotation.x = Math.sin(elapsedTime * 0.015) * 0.04;
+
       renderer.render(scene, camera);
     };
 
     animate();
 
-    // Handle resize
     const handleResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
@@ -98,132 +118,106 @@ export const MainHero = () => {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
-      scene.remove(particlesMesh);
-      particlesGeometry.dispose();
-      particlesMaterial.dispose();
+      scene.remove(particles);
+      scene.remove(lines);
+      geometry.dispose();
+      material.dispose();
+      lineGeo.dispose();
+      lineMat.dispose();
       renderer.dispose();
     };
   }, []);
 
   return (
-    <div ref={containerRef} className="relative min-h-screen bg-gradient-to-b from-black to-[#001a12] overflow-hidden">
-      <style>{`
-        @keyframes blink {
-          0%, 49% { opacity: 1; }
-          50%, 99% { opacity: 0; }
-          100% { opacity: 1; }
-        }
-      `}</style>
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
-      
+    <div 
+      ref={containerRef} 
+      className="relative min-h-screen bg-[#050816] overflow-hidden flex flex-col justify-between pt-24 md:pt-32 pb-16 px-6 lg:px-16"
+    >
+      {/* Background Neural Canvas */}
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-80" />
+
+      {/* Main Content Area - Refined Typography & Balanced Hierarchy */}
       <motion.div 
-        className="relative z-10 h-full min-h-screen flex items-center justify-center py-20 px-4 md:px-6"
-        style={{
-          scale: scale,
-        }}
+        className="relative z-10 my-auto max-w-3xl w-full text-left"
+        style={{ scale }}
       >
-        <div className="max-w-7xl mx-auto w-full">
-          {/* Two-column grid layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-center">
-            
-            {/* Left Column - Text Content (60% width on desktop) */}
-            <div className="lg:col-span-3 text-center lg:text-left order-2 lg:order-1">
-              <Parallax translateY={[-10, 10]}>
-                <motion.h1
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={fadeInUp}
-                  className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold mb-4 md:mb-6 tracking-tighter"
-                >
-                  <span className="text-white">Lavansh</span>{' '}
-                  <span 
-                    className="bg-clip-text text-transparent bg-gradient-to-r from-[#00ff41] to-cyan-200"
-                    style={{
-                      filter: 'drop-shadow(0 0 10px rgba(0, 255, 65, 0.8))'
-                    }}
-                  >
-                    Choubey
-                  </span>
-                </motion.h1>
-              </Parallax>
+        {/* Name (Refined proportionally by ~25%) */}
+        <motion.h1
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-4 leading-[1.08]"
+        >
+          Hardik{' '}
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#4F8CFF] via-[#7B61FF] to-[#6EE7F9]">
+            Sahni
+          </span>
+        </motion.h1>
 
-              <Parallax translateY={[10, -10]}> 
-                <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}>
-                  <h2 className="text-xl md:text-2xl lg:text-3xl text-gray-30ebP 0 font-light mb-8 tracking-wide font-mono">
-                    Full-Stack Developer{' '}
-                    <span className="text-[#00ff41]">•</span>{' '}
-                    AI Enthusiast{' '}
-                    <span className="text-[#00ff41]">•</span>{' '}
-                    7x Hackathon Winner
-                    <span 
-                      className="inline-block w-0.5 h-5 ml-1 bg-[#00ff41] align-middle"
-                      style={{
-                        animation: 'blink 1s step-end infinite'
-                      }}
-                    />
-                  </h2>
-                </motion.div>
-              </Parallax>
+        {/* Headline */}
+        <motion.h2
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.15 }}
+          className="text-base sm:text-lg md:text-xl text-[#6EE7F9] font-mono tracking-tight mb-5 font-medium"
+        >
+          Software Engineer • AI Builder • Lifelong Learner
+        </motion.h2>
 
-              <Parallax translateY={[0, -20]}>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: 0.8 }}
-                  className="text-gray-400 text-base md:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed font-sans mb-8"
-                >
-                  <p>
-                    Transforming complex challenges into elegant solutions at scale.
-                    Specialized in enterprise architecture and AI systems.
-                  </p>
-                </motion.div>
-              </Parallax>
+        {/* Short Introduction */}
+        <motion.p
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.25 }}
+          className="text-gray-300 text-base sm:text-lg max-w-xl leading-relaxed font-normal mb-8"
+        >
+          Building software and intelligent systems with curiosity, consistency, and purpose.
+        </motion.p>
 
-              <motion.div 
-                initial="hidden" 
-                whileInView="visible" 
-                viewport={{ once: true }} 
-                variants={fadeInUp} 
-                className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-6"
-              >
-                <motion.a
-                  href="https://drive.google.com/file/d/1ruhizQz6NZX2rUsf9XtXCJZWyZr8kGUD/view?usp=sharing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group px-8 py-3 bg-transparent border border-[#00ff41] text-[#00ff41] font-medium flex items-center gap-2 transition-all duration-300 hover:bg-[#00ff41] hover:text-black hover:font-bold hover:shadow-[0_0_20px_rgba(0,255,65,0.8)]"
-                  style={{
-                    clipPath: 'polygon(0 0, 100% 0, 100% 70%, 85% 100%, 0 100%)'
-                  }}
-                  variants={hoverGrow}
-                  whileHover="hover"
-                  whileTap="tap"
-                >
-                  View Resume
-                  <svg
-                    className="w-5 h-5 transition-transform group-hover:translate-x-1"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                </motion.a>
-              </motion.div>
-            </div>
+        {/* Primary CTAs */}
+        <motion.div 
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.35 }}
+          className="flex flex-col sm:flex-row items-center sm:items-start gap-3.5"
+        >
+          {/* View Resume */}
+          <a
+            href="https://drive.google.com/file/d/1S0SXVHHDmbBWeSTXlK5NMDEG6L2s-sbD/view?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto px-7 py-3 rounded-xl font-medium text-sm text-white bg-[#4F8CFF] hover:bg-[#3B7BFF] border border-[#4F8CFF] flex items-center justify-center gap-2 transition-all duration-200 shadow-md hover:shadow-[0_0_25px_rgba(79,140,255,0.4)] active:scale-[0.98] group"
+          >
+            <span>View Resume</span>
+            <ArrowUpRight className="w-4 h-4 text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
 
-            {/* Right Column - Hologram Avatar (40% width on desktop) */}
-            <div className="lg:col-span-2 flex items-center justify-center order-1 lg:order-2">
-              <HologramAvatar 
-                src="/MY-IMAGE.jpg" 
-                alt="Lavansh Choubey - Cyberpunk Profile"
-              />
-            </div>
+          {/* View Projects */}
+          <a
+            href="#projects"
+            className="w-full sm:w-auto px-7 py-3 rounded-xl font-medium text-sm text-gray-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/30 backdrop-blur-sm flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
+          >
+            <span>View Projects</span>
+          </a>
+        </motion.div>
+      </motion.div>
 
-          </div>
-        </div>
+      {/* Subtle Scroll Indicator */}
+      <motion.div 
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.5 }}
+        className="relative z-10 text-left mt-8"
+      >
+        <a 
+          href="#skills" 
+          className="inline-flex items-center gap-2 text-xs font-mono text-gray-400 hover:text-white transition-colors group"
+        >
+          <span className="tracking-widest uppercase text-[10px]">Scroll to Explore</span>
+          <ChevronDown className="w-4 h-4 text-gray-500 group-hover:text-white animate-bounce transition-colors" />
+        </a>
       </motion.div>
     </div>
   );

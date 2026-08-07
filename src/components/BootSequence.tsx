@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import '../styles/cyberpunk.css';
+import { motion } from 'framer-motion';
 
 interface BootSequenceProps {
   onComplete: () => void;
@@ -9,9 +7,7 @@ interface BootSequenceProps {
 
 export const BootSequence = ({ onComplete }: BootSequenceProps) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [isComplete, setIsComplete] = useState(false);
 
-  // session skip
   useEffect(() => {
     const visited = sessionStorage.getItem('visited');
     if (visited === 'true') {
@@ -22,35 +18,29 @@ export const BootSequence = ({ onComplete }: BootSequenceProps) => {
   }, [onComplete]);
 
   const bootSteps = [
-    "INITIALIZING NEURAL INTERFACE v2.1.0...",
-    "LOADING SUBJECT: LAVANSH CHOUBEY",
-    "ACCESSING CREDENTIALS [||||      ] 40%",
-    "ACCESSING CREDENTIALS [||||||    ] 60%", 
-    "ACCESSING CREDENTIALS [||||||||  ] 80%",
-    "ACCESSING CREDENTIALS [||||||||||] 100%",
-    "COMPILING ENTERPRISE.PROFILE",
-    "SYSTEM READY. INITIATING PORTFOLIO SEQUENCE."
+    "INITIALIZING AI RESEARCH ENVIRONMENT v2.5...",
+    "LOADING PROFILE: HARDIK SAHNI",
+    "COMPILING COMPUTER VISION MODULES [||||      ] 40%",
+    "COMPILING DEEP LEARNING PIPELINES [||||||    ] 60%", 
+    "OPTIMIZING EDGE INFERENCE ENGINE  [||||||||  ] 80%",
+    "VERIFYING NEURAL MODEL GRAPH      [||||||||||] 100%",
+    "SYSTEM READY. LAUNCHING PORTFOLIO."
   ];
 
   useEffect(() => {
     if (currentStep < bootSteps.length) {
-      // shorten to ~3.2s total
       const timer = setTimeout(() => {
         setCurrentStep(prev => prev + 1);
-      }, currentStep === 0 ? 300 : 250);
+      }, currentStep === 0 ? 200 : 150);
       return () => clearTimeout(timer);
     } else {
       const completeTimer = setTimeout(() => {
-        setIsComplete(true);
-        setTimeout(() => {
-          onComplete();
-        }, 250);
-      }, 300);
+        onComplete();
+      }, 250);
       return () => clearTimeout(completeTimer);
     }
   }, [currentStep, bootSteps.length, onComplete]);
 
-  // allow Enter/Space/Escape to skip
   useEffect(() => {
     function handler(e: KeyboardEvent) {
       if (e.key === 'Enter' || e.code === 'Space' || e.key === 'Escape') {
@@ -61,154 +51,51 @@ export const BootSequence = ({ onComplete }: BootSequenceProps) => {
     return () => window.removeEventListener('keydown', handler);
   }, [onComplete]);
 
-  if (isComplete) {
-    return (
-      <motion.div 
-        className="fixed inset-0 bg-black flex items-center justify-center z-50"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      >
-        <div className="matrix-background"></div>
-        <div className="glitch-layer"></div>
-        <div className="radar-hud">
-          <div className="radar-line"></div>
-        </div>
-        
-        <motion.div 
-          className="text-center relative z-10"
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="text-[#00ff88] text-xl mb-6 glitch-text"
-          >
-            ACCESS GRANTED
-          </motion.div>
-          
-          <motion.div 
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-mono text-[#00ff88] mb-8 tracking-widest neon-glow"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-          >
-            SYSTEM ONLINE
-          </motion.div>
-          
-          <motion.div 
-            className="w-64 sm:w-80 md:w-96 h-1 bg-gradient-to-r from-[#00ff88] to-[#00a2ff]"
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.8, delay: 0.7 }}
-            style={{
-              boxShadow: '0 0 30px rgba(0,255,136,0.5)'
-            }}
-          />
-          
-          <motion.div 
-            className="mt-12 flex justify-center space-x-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.2 }}
-          >
-            <Link 
-              to="/portfolio"
-              className="px-8 py-3 bg-transparent border-2 border-[#00ff88] text-[#00ff88] rounded-lg button-hover"
-            >
-              View Portfolio
-            </Link>
-            <Link 
-              to="/contact"
-              className="px-8 py-3 bg-[#00ff88] text-black rounded-lg button-hover"
-            >
-              Contact Me
-            </Link>
-          </motion.div>
-        </motion.div>
-      </motion.div>
-    );
-  }
-
   return (
     <motion.div 
-      className="fixed inset-0 bg-black flex items-center justify-center z-50"
+      className="fixed inset-0 bg-[#050816] flex items-center justify-center z-50 px-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
     >
-      <div className="matrix-background"></div>
-      <div className="glitch-layer"></div>
-      
-      <div className="max-w-2xl w-full px-8 relative z-10">
-        {/* Terminal Header */}
+      <div className="max-w-xl w-full">
+        {/* Clean Glass Modal */}
         <motion.div 
-          className="border border-[#00ff88]/30 bg-black/50 backdrop-blur-sm shadow-[0_0_15px_rgba(0,255,136,0.3)]"
+          className="border border-[#4F8CFF]/30 bg-[#0B1128]/80 backdrop-blur-xl rounded-2xl p-6 sm:p-8 shadow-[0_0_50px_rgba(79,140,255,0.15)]"
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.4 }}
         >
-          <motion.div 
-            className="flex items-center gap-2 p-4 border-b border-[#00ff88]/20"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-          >
-            <div className="flex gap-2">
-              <div className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(255,0,0,0.5)]"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-400 shadow-[0_0_10px_rgba(255,255,0,0.5)]"></div>
-              <div className="w-3 h-3 rounded-full bg-[#00ff88] shadow-[0_0_10px_rgba(0,255,136,0.5)]"></div>
-            </div>
-            <div className="text-sm font-mono text-[#00ff88] ml-4 tracking-wider">
-              NEURAL_INTERFACE_v2.1.0
-            </div>
-          </motion.div>
+          <div className="flex items-center gap-2 mb-6 pb-4 border-b border-white/10">
+            <div className="w-2.5 h-2.5 rounded-full bg-[#4F8CFF] animate-pulse" />
+            <span className="text-xs font-mono text-[#6EE7F9] tracking-wider">
+              AI_RESEARCH_ENV // HARDIK_SAHNI
+            </span>
+          </div>
           
-          {/* Terminal Content */}
-          <div className="p-6 min-h-[400px] font-mono">
+          <div className="min-h-[220px] font-mono text-xs sm:text-sm space-y-2">
             {bootSteps.slice(0, currentStep).map((step, index) => (
               <div 
                 key={index}
-                className={`text-[#00ff88] mb-3 transition-all duration-300 ${
-                  index === currentStep - 1 ? 'animate-typing opacity-80' : ''
-                }`}
-                style={{
-                  textShadow: '0 0 10px rgba(0,255,136,0.5)'
-                }}
+                className="text-gray-200 flex items-center gap-2"
               >
-                <span className="text-[#00ff88] mr-2 opacity-90">{'>'}</span>
-                {step}
+                <span className="text-[#4F8CFF]">&gt;</span>
+                <span>{step}</span>
               </div>
             ))}
-            
-            {/* Blinking cursor */}
-            {currentStep <= bootSteps.length && (
-              <div className="inline-flex items-center">
-                <span className="text-[#00ff88] mr-2 opacity-90">{'>'}</span>
-                <span className="w-2 h-5 bg-[#00ff88] animate-[blink_1s_step-start_infinite] shadow-[0_0_10px_rgba(0,255,136,0.5)]"></span>
-              </div>
-            )}
+          </div>
+
+          {/* Progress bar */}
+          <div className="mt-6 pt-4 border-t border-white/10">
+            <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-[#4F8CFF] via-[#7B61FF] to-[#6EE7F9] transition-all duration-300 ease-out"
+                style={{ width: `${(currentStep / bootSteps.length) * 100}%` }}
+              />
+            </div>
           </div>
         </motion.div>
-        
-        {/* Progress bar */}
-        <div className="mt-8">
-          <div className="w-full h-1 bg-gray-800 rounded-full overflow-hidden shadow-[0_0_10px_rgba(0,255,136,0.2)]">
-            <div 
-              className="h-full bg-gradient-to-r from-[#00ff88] to-[#00a2ff] transition-all duration-500 ease-out"
-              style={{ 
-                width: `${(currentStep / bootSteps.length) * 100}%`,
-                boxShadow: '0 0 20px rgba(0,255,136,0.5)'
-              }}
-            />
-          </div>
-          <div className="text-center mt-4 text-sm font-mono text-[#00ff88] tracking-wider">
-            SYSTEM INITIALIZATION: {Math.round((currentStep / bootSteps.length) * 100)}%
-          </div>
-        </div>
       </div>
     </motion.div>
   );
-};
+};

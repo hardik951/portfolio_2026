@@ -1,48 +1,33 @@
-
-import React, { useRef, useState } from 'react';
-import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
-
-
+import React, { useState } from 'react';
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Parallax } from 'react-scroll-parallax';
 import { 
   ExternalLink, 
   Github, 
-  Code2, 
-  Terminal, 
-  Cpu, 
-  Database, 
-  Activity, 
-  ArrowRight,
-  Zap
+  ArrowUpRight,
+  Flame,
+  Brain,
+  Sparkles
 } from 'lucide-react';
-import { Card } from './ui/card'; // Assuming you have this, or use a div
-import { cn } from '../lib/utils'; // Standard shadcn utility or simply define it
 
-// --- Types ---
 interface Project {
   title: string;
-  description: string;
+  problem: string;
+  idea: string;
   impact: string;
+  learning: string;
   techStack: string[];
-  metrics: string[];
   link?: string;
   github?: string;
 }
 
-// --- Helper: Icon Mapper ---
-const getTechIcon = (tech: string) => {
-  const t = tech.toLowerCase();
-  if (t.includes('react') || t.includes('next')) return <Code2 className="w-3 h-3" />;
-  if (t.includes('python') || t.includes('flask')) return <Terminal className="w-3 h-3" />;
-  if (t.includes('data') || t.includes('sql') || t.includes('pandas')) return <Database className="w-3 h-3" />;
-  if (t.includes('ai') || t.includes('gemini') || t.includes('tensor')) return <Cpu className="w-3 h-3" />;
-  return <Zap className="w-3 h-3" />;
-};
-
-// --- Component: Spotlight Card ---
 const ProjectCard = ({ project, index }: { project: Project; index: number }) => {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
+
+  // 3D Parallax Tilt
+  const rotateX = useSpring(useTransform(mouseY, [0, 400], [4, -4]), { damping: 20, stiffness: 150 });
+  const rotateY = useSpring(useTransform(mouseX, [0, 600], [-4, 4]), { damping: 20, stiffness: 150 });
 
   function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
     const { left, top } = currentTarget.getBoundingClientRect();
@@ -50,23 +35,31 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
     mouseY.set(clientY - top);
   }
 
+  function handleMouseLeave() {
+    mouseX.set(300);
+    mouseY.set(200);
+  }
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+      transition={{ duration: 0.6, delay: index * 0.15, ease: [0.16, 1, 0.3, 1] }}
       viewport={{ once: true }}
-      className="group relative border border-white/10 bg-gray-900/50 overflow-hidden rounded-xl"
+      whileHover={{ y: -6, scale: 1.025 }}
+      style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+      className="group relative border border-white/12 bg-[#0B1128]/70 backdrop-blur-xl overflow-hidden rounded-2xl transition-all duration-300 hover:border-[#4F8CFF]/60 hover:shadow-[0_15px_35px_rgba(79,140,255,0.2)]"
       onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
     >
-      {/* Spotlight Effect Gradient */}
+      {/* Soft Ambient Spotlight Glow */}
       <motion.div
         className="pointer-events-none absolute -inset-px opacity-0 transition duration-300 group-hover:opacity-100"
         style={{
           background: useMotionTemplate`
             radial-gradient(
-              650px circle at ${mouseX}px ${mouseY}px,
-              rgba(0, 255, 136, 0.15),
+              550px circle at ${mouseX}px ${mouseY}px,
+              rgba(79, 140, 255, 0.18),
               transparent 80%
             )
           `,
@@ -75,76 +68,72 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
       
       <div className="relative flex flex-col h-full p-6 sm:p-8">
         {/* Header */}
-        <div className="flex justify-between items-start mb-4">
-          <div className="p-3 bg-white/5 rounded-lg border border-white/10 group-hover:border-[#00ff88]/50 transition-colors">
-            {index === 0 ? <Activity className="text-[#00ff88]" /> : 
-             index === 1 ? <Database className="text-[#00a6ff]" /> : 
-             <Cpu className="text-purple-400" />}
+        <div className="flex justify-between items-start mb-6">
+          <div className="p-3 bg-[#4F8CFF]/10 rounded-xl border border-[#4F8CFF]/20 text-[#6EE7F9] group-hover:bg-[#4F8CFF]/20 transition-colors">
+            {index === 0 ? <Flame className="w-5 h-5 text-[#4F8CFF]" /> : <Brain className="w-5 h-5 text-[#7B61FF]" />}
           </div>
           <div className="flex gap-2">
             {project.link && project.link !== '#' && (
               <a href={project.link} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-400 hover:text-white transition-colors" aria-label="Live Demo">
-                <ExternalLink size={20} />
+                <ExternalLink size={18} />
               </a>
             )}
-            {/* Assuming you might add Github links later, keeping logic ready */}
-            <a href={project.github || '#'} className="p-2 text-gray-400 hover:text-white transition-colors" aria-label="Github Repo">
-              <Github size={20} />
+            <a href={project.github || '#'} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-400 hover:text-white transition-colors" aria-label="Github Repo">
+              <Github size={18} />
             </a>
           </div>
         </div>
 
-        {/* Title & Desc */}
-        <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 group-hover:text-[#00ff88] transition-colors">
+        {/* Title */}
+        <h3 className="text-xl sm:text-2xl font-bold text-white mb-4 group-hover:text-[#6EE7F9] transition-colors leading-snug">
           {project.title}
         </h3>
-        <p className="text-gray-400 text-sm leading-relaxed mb-6">
-          {project.description}
-        </p>
 
-        {/* Impact Section (Highlighted) */}
-        <div className="mb-6 bg-white/5 rounded-lg p-4 border-l-2 border-[#00ff88]">
-          <h4 className="text-[#00ff88] text-xs font-bold uppercase tracking-wider mb-1">Impact</h4>
-          <p className="text-gray-200 text-sm">{project.impact}</p>
+        {/* Key Info Breakdown */}
+        <div className="space-y-3 mb-6 text-sm">
+          <div>
+            <span className="text-[#4F8CFF] font-semibold font-mono text-xs uppercase tracking-wider block mb-0.5">Problem</span>
+            <p className="text-gray-300 leading-relaxed">{project.problem}</p>
+          </div>
+
+          <div>
+            <span className="text-[#7B61FF] font-semibold font-mono text-xs uppercase tracking-wider block mb-0.5">Idea</span>
+            <p className="text-gray-300 leading-relaxed">{project.idea}</p>
+          </div>
+
+          <div className="p-3 bg-white/5 rounded-xl border border-white/5 group-hover:border-white/10 transition-colors">
+            <span className="text-[#6EE7F9] font-semibold font-mono text-xs uppercase tracking-wider block mb-0.5">Impact & Outcome</span>
+            <p className="text-gray-200 font-medium">{project.impact}</p>
+          </div>
+
+          <div>
+            <span className="text-gray-400 font-semibold font-mono text-xs uppercase tracking-wider block mb-0.5">Key Learning</span>
+            <p className="text-gray-400 text-xs italic">{project.learning}</p>
+          </div>
         </div>
 
-        {/* Metrics Grid */}
-        <div className="grid grid-cols-1 gap-2 mb-6">
-          {project.metrics.map((metric, i) => (
-            <div key={i} className="flex items-center text-xs sm:text-sm text-gray-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00a6ff] mr-2 flex-shrink-0" />
-              {metric}
-            </div>
-          ))}
-        </div>
-
-        {/* Footer: Tech Stack & Action */}
+        {/* Footer: Tech Badges */}
         <div className="mt-auto pt-6 border-t border-white/10 flex flex-col gap-4">
           <div className="flex flex-wrap gap-2">
-            {project.techStack.slice(0, 6).map((tech, i) => (
+            {project.techStack.map((tech, i) => (
               <span 
                 key={i} 
-                className="inline-flex items-center px-2 py-1 rounded-md text-[10px] sm:text-xs font-medium bg-[#00ff88]/10 text-[#00ff88] border border-[#00ff88]/20"
+                className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono bg-[#4F8CFF]/10 text-[#6EE7F9] border border-[#4F8CFF]/20 group-hover:border-[#4F8CFF]/40 transition-colors"
               >
-                <span className="mr-1 opacity-70">{getTechIcon(tech)}</span>
                 {tech}
               </span>
             ))}
-            {project.techStack.length > 6 && (
-              <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] text-gray-500 border border-white/10">
-                +{project.techStack.length - 6} more
-              </span>
-            )}
           </div>
-          
-          {project.link && project.link !== '#' && (
+
+          {project.github && (
             <a 
-              href={project.link} 
+              href={project.github} 
               target="_blank" 
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 w-full py-2 bg-white/5 hover:bg-[#00ff88]/20 text-white text-sm font-medium rounded-lg border border-white/10 hover:border-[#00ff88]/50 transition-all group-hover:translate-x-1"
+              className="inline-flex items-center justify-center gap-2 w-full py-2.5 bg-white/5 hover:bg-[#4F8CFF]/20 text-white text-xs font-mono rounded-xl border border-white/10 hover:border-[#4F8CFF]/50 transition-all group-hover:translate-x-0.5"
             >
-              View Project <ArrowRight size={16} />
+              <span>Explore Implementation</span>
+              <ArrowUpRight size={14} />
             </a>
           )}
         </div>
@@ -153,73 +142,57 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
   );
 };
 
-// --- Main Section Component ---
 export const ProjectShowcase = () => {
   const projects: Project[] = [
-  {
-    title: "Velocity AI",
-  description: "A multi-tenant B2B SaaS platform that integrates with Jira Cloud to analyze sprint velocity, workload distribution, and team productivity through real-time analytics dashboards",
-    impact: "Enhanced engineering team insights by processing 500+ issues and reduced dashboard load time by 35% using optimized caching and backend performance tuning",
-    techStack: ["React", "TypeScript", "Node.js", "Express", "Supabase","Redis", "Python", "Vercel", "Render"],
-    metrics: ["500+ Jira issues processed", "35% faster dashboard load time", "<250ms API response latency", "OAuth-based Jira integration", "Multi-tenant SaaS architecture"],
-    link: "joinvelocity.co",
-  },
-  {
-    title: "PDF Policy Query System",
-    description: "AI tool converting complex policy PDFs into conversational answers. Uses OCR (PaddleOCR) and Vector Search (Weaviate) to handle dense documentation.",
-    impact: "Reduces policy review time by turning dense legal documents into instant, actionable insights.",
-    techStack: ["LangChain", "Weaviate", "Gemini 2.0", "PaddleOCR", "Docker", "Redis", "React"],
-    metrics: ["Multi-engine OCR pipeline", "Semantic Chunking", "Sub-second retrieval latency"],
-    link: "#",
-    github: "#"
-  },
-  {
-  title: "TANFI-NET",
-  description: "A real-time network fault detection system that monitors devices using ICMP diagnostics and streams telemetry data to dashboards via WebSockets for instant visibility",
-  impact: "Reduced manual troubleshooting time by 40% through automated fault detection and real-time monitoring of 50+ devices",
-  techStack: ["Python", "FastAPI", "WebSockets", "Docker", "Llama-3.3-70B"],
-  metrics: ["50+ devices monitored", "2s probing interval", "~1s telemetry latency", "Real-time fault detection pipeline", "Async data streaming via WebSockets"],
-  link: "#",
-}
+    {
+      title: "AgniShakti — AI Wildfire Detection System",
+      problem: "Early-stage wildfires spread undetected in remote areas within seconds, overwhelming manual surveillance.",
+      idea: "Real-time edge vision system utilizing custom YOLOv11x models to detect fire & smoke snapshots instantaneously.",
+      impact: "Won 2nd Place at Code Kalari (IIIT Kottayam, ₹50,000) with mAP ≥ 0.85 accuracy and sub-5s automated alert dispatch.",
+      learning: "Mastered real-time edge AI inference, custom dataset annotation, and low-latency alert pipelines under 24h hackathon pressure.",
+      techStack: ["AI", "YOLOv11x", "Computer Vision", "OpenCV", "Deep Learning", "Python"],
+      github: "https://github.com/hardik951"
+    },
+    {
+      title: "Calmana — AI Behavioral Wellness Platform",
+      problem: "Fluctuating stress and mood shifts are hard to quantify and track objectively over time.",
+      idea: "Behavioral wellness platform using machine learning to predict stress patterns and provide real-time emotional tracking.",
+      impact: "Validated product-market fit across 30+ participants and deployed cross-platform React tracking interface.",
+      learning: "Gained hands-on experience in behavioral data modeling, user validation surveys, and scalable REST architectures.",
+      techStack: ["Artificial Intelligence", "Machine Learning", "TensorFlow", "React Native", "MongoDB", "Python"],
+      github: "https://github.com/hardik951"
+    }
   ];
 
   return (
-    <section className="relative min-h-screen bg-black py-20 px-4 sm:px-6 overflow-hidden">
-      {/* Background Decor - Grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
-
+    <section className="relative min-h-screen bg-[#050816] py-24 px-4 sm:px-6 overflow-hidden">
       <div className="relative max-w-7xl mx-auto z-10">
-        {/* Section Header */}
-        <div className="text-center mb-16 sm:mb-24">
-          <Parallax speed={-5}>
+        {/* Header */}
+        <div className="text-center mb-16">
+          <Parallax speed={-3}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
-
             >
-              <h2 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-b from-white to-white/60 tracking-tight">
-                Selected <span className="text-[#00ff88]">Work</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#4F8CFF]/10 border border-[#4F8CFF]/20 text-[#6EE7F9] text-xs font-mono mb-4">
+                <Sparkles className="w-3.5 h-3.5 text-[#4F8CFF]" />
+                <span>Selected Systems</span>
+              </div>
+              <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4 text-white tracking-tight">
+                Featured <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#4F8CFF] to-[#6EE7F9]">Projects</span>
               </h2>
-              <p className="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto font-light">
-                Blending <span className="text-white font-medium">AI intelligence</span> with 
-                <span className="text-white font-medium"> modern design</span> to solve complex problems.
+              <p className="text-gray-400 text-base sm:text-lg max-w-xl mx-auto font-normal">
+                Applying artificial intelligence and computer vision to real-world challenges.
               </p>
             </motion.div>
-
-
-
-
-
           </Parallax>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        {/* Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
           {projects.map((project, index) => (
-            <Parallax key={index} speed={index % 2 === 0 ? 0 : 5} className="h-full">
-              <ProjectCard project={project} index={index} />
-            </Parallax>
+            <ProjectCard key={index} project={project} index={index} />
           ))}
         </div>
       </div>

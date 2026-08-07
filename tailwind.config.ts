@@ -1,4 +1,4 @@
-import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
 	darkMode: ["class"],
@@ -22,7 +22,7 @@ export default {
 				'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)'
 			},
 			fontFamily: {
-				'cyber': ['Orbitron', 'monospace'],
+				'cyber': ['Inter', 'sans-serif'],
 				'matrix': ['JetBrains Mono', 'monospace'],
 			},
 			colors: {
@@ -87,6 +87,7 @@ export default {
 			},
 			boxShadow: {
 				'glow-cyan': 'var(--glow-cyan)',
+				'glow-[#4F8CFF]': 'var(--glow-cyan)',
 				'glow-purple': 'var(--glow-purple)',
 				'glow-green': 'var(--glow-green)',
 				'glow-intense': 'var(--glow-intense)',
@@ -101,7 +102,6 @@ export default {
 					'0%': { opacity: '0', transform: 'scale(0.98)' },
 					'100%': { opacity: '1', transform: 'scale(1)' }
 				},
-				// Existing animations
 				'accordion-down': {
 					from: { height: '0' },
 					to: { height: 'var(--radix-accordion-content-height)' }
@@ -109,23 +109,6 @@ export default {
 				'accordion-up': {
 					from: { height: 'var(--radix-accordion-content-height)' },
 					to: { height: '0' }
-				},
-				
-				// Cinematic animations
-				'glitch': {
-					'0%, 100%': { transform: 'translate(0)' },
-					'20%': { transform: 'translate(-2px, 2px)' },
-					'40%': { transform: 'translate(-2px, -2px)' },
-					'60%': { transform: 'translate(2px, 2px)' },
-					'80%': { transform: 'translate(2px, -2px)' }
-				},
-				'neon-pulse': {
-					'0%, 100%': { 
-						textShadow: '0 0 5px hsl(var(--neon-cyan)), 0 0 10px hsl(var(--neon-cyan)), 0 0 15px hsl(var(--neon-cyan))' 
-					},
-					'50%': { 
-						textShadow: '0 0 2px hsl(var(--neon-cyan)), 0 0 5px hsl(var(--neon-cyan)), 0 0 8px hsl(var(--neon-cyan))' 
-					}
 				},
 				'typing': {
 					'from': { width: '0' },
@@ -139,33 +122,16 @@ export default {
 					'0%, 100%': { transform: 'translateY(0px)' },
 					'50%': { transform: 'translateY(-10px)' }
 				},
-				'matrix-rain': {
-					'0%': { transform: 'translateY(-100vh)' },
-					'100%': { transform: 'translateY(100vh)' }
-				},
-				'hologram': {
-					'0%, 100%': { opacity: '0.8' },
-					'50%': { opacity: '1' }
-				},
-				'scan-line': {
-					'0%': { transform: 'translateX(-100%)' },
-					'100%': { transform: 'translateX(100vw)' }
-				}
 			},
 			animation: {
 				'terminal-open': 'terminalOpen 400ms out-expo both',
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
-				'glitch': 'glitch 0.3s linear infinite',
-				'neon-pulse': 'neon-pulse 2s ease-in-out infinite',
 				'typing': 'typing 2s steps(40, end)',
 				'blink': 'blink 1s step-end infinite',
 				'float': 'float 3s ease-in-out infinite',
-				'matrix-rain': 'matrix-rain 3s linear infinite',
-				'hologram': 'hologram 2s ease-in-out infinite',
-				'scan-line': 'scan-line 2s linear infinite',
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [tailwindcssAnimate],
 } satisfies Config;

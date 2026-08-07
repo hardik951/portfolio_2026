@@ -6,8 +6,7 @@
 declare module 'xterm-addon-fit' {
   export class FitAddon {
     fit(): void;
-    // match ITerminalAddon shape
-    activate?(terminal?: any): void;
+    activate?(terminal?: unknown): void;
     dispose?(): void;
   }
   export default FitAddon;
@@ -16,7 +15,7 @@ declare module 'xterm-addon-fit' {
 declare module 'xterm-addon-web-links' {
   export class WebLinksAddon {
     constructor();
-    activate?(terminal?: any): void;
+    activate?(terminal?: unknown): void;
     dispose?(): void;
   }
   export default WebLinksAddon;
@@ -25,16 +24,15 @@ declare module 'xterm-addon-web-links' {
 declare module 'xterm-addon-search' {
   export class SearchAddon {
     constructor();
-    activate?(terminal?: any): void;
+    activate?(terminal?: unknown): void;
     dispose?(): void;
   }
   export default SearchAddon;
 }
 
 declare module 'xterm-addon-webgl' {
-  // different versions export different names — accept any
-  const _default: any;
-  export const WebglAddon: any;
-  export const WebGLAddon: any;
+  const _default: unknown;
+  export const WebglAddon: unknown;
+  export const WebGLAddon: unknown;
   export default _default;
 }

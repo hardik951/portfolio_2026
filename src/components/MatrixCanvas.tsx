@@ -12,38 +12,56 @@ const MatrixCanvas: React.FC<{ className?: string }> = ({ className }) => {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const letters = "アァカサタナハマヤャラワガザダバパイィキシチニヒミリギジヂビピウゥクスツヌフムユュルグズヅブプエェケセテネヘメレゲゼデベペオォコソトノホモヨョロゴゾドボポヴ0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-    const fontSize = Math.max(12, Math.floor(Math.min(width, height) / 80));
-    const columns = Math.floor(width / fontSize);
-    const drops = new Array(columns).fill(0).map(() => Math.floor(Math.random() * height));
+    const particles: Array<{
+      x: number;
+      y: number;
+      radius: number;
+      color: string;
+      vx: number;
+      vy: number;
+      alpha: number;
+    }> = [];
+
+    const colors = ["rgba(79, 140, 255, 0.4)", "rgba(123, 97, 255, 0.4)", "rgba(110, 231, 249, 0.3)"];
+
+    for (let i = 0; i < 40; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 2 + 1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.5 + 0.2,
+      });
+    }
 
     let raf = 0;
 
     function draw() {
       if (!ctx) return;
-      ctx.fillStyle = "rgba(0,0,0,0.08)"; // fade out a bit for trailing effect
-      ctx.fillRect(0, 0, width, height);
+      ctx.clearRect(0, 0, width, height);
 
-      ctx.fillStyle = "#00ff6a"; // matrix green
-      ctx.font = `${fontSize}px monospace`;
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
 
-      for (let i = 0; i < drops.length; i++) {
-        const text = letters[Math.floor(Math.random() * letters.length)];
-        const x = i * fontSize;
-        const y = drops[i] * fontSize;
-        ctx.fillText(text, x, y);
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
 
-        if (y > height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-
-        drops[i]++;
-      }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = p.color;
+        ctx.fill();
+      });
 
       raf = requestAnimationFrame(draw);
     }
 
     function handleResize() {
+      if (!canvas) return;
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
     }
@@ -61,7 +79,7 @@ const MatrixCanvas: React.FC<{ className?: string }> = ({ className }) => {
     <canvas
       ref={canvasRef}
       className={className ?? "absolute inset-0 w-full h-full z-0 pointer-events-none"}
-      style={{ mixBlendMode: "screen", opacity: 0.12 }}
+      style={{ opacity: 0.4 }}
     />
   );
 };

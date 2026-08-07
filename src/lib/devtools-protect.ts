@@ -75,10 +75,10 @@ function detectDevTools(opts: { onOpen?: () => void; onClose?: () => void } = {}
     const isOpen = widthDiff > threshold || heightDiff > threshold || /./.toString() !== /./.toString();
     if (isOpen && !open) {
       open = true;
-      opts.onOpen && opts.onOpen();
+      if (opts.onOpen) opts.onOpen();
     } else if (!isOpen && open) {
       open = false;
-      opts.onClose && opts.onClose();
+      if (opts.onClose) opts.onClose();
     }
   }
 

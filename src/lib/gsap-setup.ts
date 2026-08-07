@@ -16,8 +16,9 @@ export { ScrollTrigger };
 export function killScrollTriggers(scope?: HTMLElement | null) {
   if (typeof window === 'undefined') return;
   ScrollTrigger.getAll().forEach((st) => {
+    const trigger = (st as unknown as Record<string, unknown>).trigger as Node | null;
     if (!scope) st.kill(true);
-    else if ((st as any).trigger && scope.contains((st as any).trigger)) st.kill(true);
+    else if (trigger && scope.contains(trigger)) st.kill(true);
   });
 }
 

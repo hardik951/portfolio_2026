@@ -25,7 +25,7 @@ export const buttonVariants: Variants = {
   initial: { y: 0, scale: 1, opacity: 1 },
   hover: { y: -2, scale: 1.02, transition: { duration: 0.16 } },
   tap: { scale: 0.98 },
-  disabled: { opacity: 0.5, pointerEvents: 'none' as any },
+  disabled: { opacity: 0.5, pointerEvents: 'none' },
 };
 
 // Cards

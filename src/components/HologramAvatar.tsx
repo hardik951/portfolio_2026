@@ -1,305 +1,98 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 
 interface HologramAvatarProps {
   src: string;
   alt?: string;
 }
 
-export const HologramAvatar: React.FC<HologramAvatarProps> = ({ src, alt = "Profile" }) => {
+export const HologramAvatar: React.FC<HologramAvatarProps> = ({ src, alt = "Hardik Sahni" }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
+
+  // Subtle 3D Tilt Effect
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [6, -6]), { damping: 25, stiffness: 150 });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6, 6]), { damping: 25, stiffness: 150 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(x);
+    mouseY.set(y);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+    setIsHovered(false);
+  };
+
   return (
-    <motion.div
-      className="hologram-avatar-wrapper"
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 1, delay: 0.3 }}
-    >
-      <div className="hologram-avatar">
-        <img src={src} alt={alt} className="avatar-image" />
-        <div className="green-tint-overlay" />
-        <div className="scanlines" />
-        <div className="glitch-lines" />
-        <div className="vignette" />
-        <svg className="hud-border" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <polygon 
-            points="25,0 75,0 100,25 100,75 75,100 25,100 0,75 0,25" 
-            fill="none" 
-            stroke="rgba(0, 255, 65, 0.5)"
-          />
-        </svg>
-      </div>
+    <div className="relative w-full max-w-[340px] sm:max-w-[360px] mx-auto">
+      {/* Soft Ambient Backdrop Glow */}
+      <div 
+        aria-hidden
+        className="absolute inset-0 rounded-[2.5rem] pointer-events-none transition-all duration-700 blur-2xl"
+        style={{
+          background: isHovered 
+            ? 'radial-gradient(circle, rgba(79, 140, 255, 0.25) 0%, rgba(123, 97, 255, 0.15) 50%, transparent 70%)'
+            : 'radial-gradient(circle, rgba(79, 140, 255, 0.15) 0%, transparent 70%)',
+        }}
+      />
 
-      <style>{`
-        .hologram-avatar-wrapper {
-          position: relative;
-          width: 100%;
-          max-width: 400px;
-          margin: 0 auto;
-          padding: 30px;
-          /* Neon glow using drop-shadow (works with clip-path) */
-          filter: drop-shadow(0 0 5px #00ff41) drop-shadow(0 0 15px #00ff41);
-          transition: filter 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+      {/* Single Minimal Orbit Ring */}
+      <svg 
+        className="absolute inset-[-14px] w-[calc(100%+28px)] h-[calc(100%+28px)] pointer-events-none animate-[orbit-rotate_40s_linear_infinite]"
+        viewBox="0 0 100 100"
+      >
+        <circle
+          cx="50"
+          cy="50"
+          r="48"
+          fill="none"
+          stroke="url(#minimalOrbitGradient)"
+          strokeWidth="0.5"
+          strokeDasharray="6 12"
+        />
+        <defs>
+          <linearGradient id="minimalOrbitGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#4F8CFF" stopOpacity="0.6" />
+            <stop offset="50%" stopColor="#7B61FF" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#6EE7F9" stopOpacity="0.6" />
+          </linearGradient>
+        </defs>
+      </svg>
 
-        .hologram-avatar-wrapper:hover {
-          /* Enhanced glow on hover */
-          filter: drop-shadow(0 0 8px #00ff41) drop-shadow(0 0 20px #00ff41) drop-shadow(0 0 30px rgba(0, 255, 65, 0.8));
-        }
-
-        .hologram-avatar {
-          position: relative;
-          width: 100%;
-          aspect-ratio: 3/4;
-          clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
-          overflow: hidden;
-          /* No background fill - glow comes only from edges */
-          transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .hologram-avatar:hover {
-          transform: scale(1.03);
-        }
-
-        /* Matrix-style green monochrome image treatment */
-        .avatar-image {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          
-          /* Refined filter: dark green and defined, not bright white/neon */
-          filter: 
-            grayscale(100%) 
-            brightness(0.7) 
-            contrast(1.2) 
-            sepia(100%) 
-            hue-rotate(90deg) 
-            saturate(200%);
-          
-          transition: filter 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-          /* Subtle glitch on image itself */
-          animation: glitch-image 4s infinite linear alternate-reverse;
-        }
-
-        .hologram-avatar:hover .avatar-image {
-          /* Reveal natural colors on hover */
-          filter: brightness(1.05);
-        }
-
-        /* Green tint overlay removed for darker look */
-        .green-tint-overlay {
-          display: none;
-        }
-
-        /* CRT Scanlines - TV line interference effect */
-        .scanlines {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-          background: repeating-linear-gradient(
-            to bottom,
-            transparent,
-            transparent 2px,
-            rgba(0, 255, 65, 0.3) 3px
-          );
-          animation: scanline-move 6s linear infinite;
-          z-index: 2;
-          opacity: 1;
-          transition: opacity 0.5s ease;
-        }
-
-        .hologram-avatar:hover .scanlines {
-          /* Reduce scanline opacity on hover */
-          opacity: 0.6;
-        }
-
-        @keyframes scanline-move {
-          0% {
-            transform: translateY(0);
-          }
-          100% {
-            transform: translateY(12px);
-          }
-        }
-
-        /* Additional glitch lines effect */
-        .glitch-lines {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-          background: repeating-linear-gradient(
-            90deg,
-            transparent 0px,
-            transparent 100px,
-            rgba(0, 255, 65, 0.03) 100px,
-            rgba(0, 255, 65, 0.03) 101px
-          );
-          z-index: 2;
-          opacity: 0.4;
-        }
-
-        /* Vignette to darken edges and hide background */
-        .vignette {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-          box-shadow: inset 0 0 30px 10px rgba(0, 0, 0, 0.9);
-          z-index: 3;
-        }
-
-        /* Sharp HUD border - glass screen with metal edge */
-        .hud-border {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-          z-index: 4;
-          filter: drop-shadow(0 0 2px rgba(0, 255, 65, 0.3));
-        }
-
-        .hud-border polygon {
-          stroke-width: 1px;
-        }
-
-        /* Glitch layer 1 - red shift */
-        .hologram-avatar::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
-          background: 
-            linear-gradient(90deg, transparent 0%, rgba(255, 0, 0, 0.4) 50%, transparent 100%),
-            linear-gradient(0deg, transparent 0%, rgba(255, 0, 0, 0.2) 50%, transparent 100%);
-          opacity: 0;
-          z-index: 5;
-          mix-blend-mode: screen;
-          pointer-events: none;
-          animation: glitch-anim 4s infinite linear alternate-reverse;
-        }
-
-        /* Glitch animation for pseudo-elements - RGB channel separation */
-        @keyframes glitch-anim {
-          /* Quiet period - stable (90% of the time) */
-          0%, 90% {
-            transform: translate(0, 0);
-            opacity: 0;
-          }
-          /* Active glitch 1 - horizontal shift right */
-          91% {
-            transform: translate(3px, 0);
-            opacity: 0.9;
-          }
-          91.5% {
-            transform: translate(-3px, 0);
-            opacity: 0.9;
-          }
-          92% {
-            transform: translate(0, 0);
-            opacity: 0;
-          }
-          /* Active glitch 2 - vertical shift */
-          94% {
-            transform: translate(0, -4px);
-            opacity: 0.8;
-          }
-          94.5% {
-            transform: translate(0, 4px);
-            opacity: 0.8;
-          }
-          95% {
-            transform: translate(0, 0);
-            opacity: 0;
-          }
-          /* Active glitch 3 - diagonal shift */
-          97% {
-            transform: translate(-2px, -3px);
-            opacity: 0.7;
-          }
-          97.5% {
-            transform: translate(2px, 3px);
-            opacity: 0.7;
-          }
-          98%, 100% {
-            transform: translate(0, 0);
-            opacity: 0;
-          }
-        }
-
-        /* Glitch animation for image - subtle position shifts */
-        @keyframes glitch-image {
-          /* Quiet period - stable */
-          0%, 92% {
-            transform: translate(0, 0);
-          }
-          /* Active glitch moments */
-          92.5% {
-            transform: translate(-1px, 1px);
-          }
-          93% {
-            transform: translate(1px, -1px);
-          }
-          93.5% {
-            transform: translate(0, 0);
-          }
-          95% {
-            transform: translate(2px, 0);
-          }
-          95.5% {
-            transform: translate(-2px, 0);
-          }
-          96%, 100% {
-            transform: translate(0, 0);
-          }
-        }
-
-        /* Glitch layer 2 - cyan shift */
-        .hologram-avatar::after {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
-          background: 
-            linear-gradient(90deg, transparent 0%, rgba(0, 255, 255, 0.4) 50%, transparent 100%),
-            linear-gradient(0deg, transparent 0%, rgba(0, 255, 255, 0.2) 50%, transparent 100%);
-          opacity: 0;
-          z-index: 5;
-          mix-blend-mode: screen;
-          pointer-events: none;
-          animation: glitch-anim 4s infinite linear alternate-reverse;
-          animation-delay: 0.15s;
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-          .hologram-avatar-wrapper {
-            max-width: 280px;
-            padding: 15px;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .hologram-avatar-wrapper {
-            max-width: 220px;
-            padding: 10px;
-          }
-        }
-      `}</style>
-    </motion.div>
+      {/* Clean 3D Card */}
+      <motion.div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={handleMouseLeave}
+        style={{
+          rotateX,
+          rotateY,
+          transformStyle: 'preserve-3d',
+        }}
+        initial={{ opacity: 0, scale: 0.95, y: 15 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="relative w-full aspect-[3/4] rounded-[2rem] overflow-hidden bg-[#070C1E] border border-white/10 shadow-2xl transition-all duration-500 hover:border-white/20"
+      >
+        <img 
+          src={src} 
+          alt={alt} 
+          className="w-full h-full object-cover object-top transition-transform duration-700 filter contrast-[1.03] brightness-95 group-hover:scale-105" 
+        />
+        
+        {/* Soft Vignette Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050816]/80 via-transparent to-transparent pointer-events-none" />
+      </motion.div>
+    </div>
   );
 };

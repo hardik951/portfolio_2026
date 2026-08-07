@@ -21,7 +21,7 @@ export const useLenis = () => {
     });
 
     // Store globally
-    (window as any).lenisInstance = lenis;
+    (window as unknown as Record<string, unknown>).lenisInstance = lenis;
 
     // RAF loop
     let rafId = 0;
